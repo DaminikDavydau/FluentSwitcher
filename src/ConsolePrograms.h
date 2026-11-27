@@ -72,7 +72,9 @@ inline bool Allowed(HWND w, const std::set<std::wstring>& programs) {
 	GetWindowThreadProcessId(w, &root);
 	wchar_t cls[64] = {};
 	GetClassNameW(w, cls, 64);
-	const bool tree = wcscmp(cls, L"ConsoleWindowClass") == 0;
+	// fork: Windows Terminal - by the process tree too (all its tabs together): claude.exe in it - allowed, unless a
+	// password-asking program (ssh, sudo, ...) runs in any tab.
+	const bool tree = wcscmp(cls, L"ConsoleWindowClass") == 0 || wcscmp(cls, L"CASCADIA_HOSTING_WINDOW_CLASS") == 0;
 	bool paths = false; // в списке есть и пути, не только имена
 	for (const auto& p : programs) paths = paths || p.find(L'\\') != std::wstring::npos;
 	auto listed = [&](DWORD pid, const std::wstring& lowerName) {
