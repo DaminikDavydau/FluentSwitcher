@@ -12,6 +12,9 @@
 #include "ConfigLock.h"
 #include "utils/WinTimer.h"
 
+// fork (DaminikDavydau/FluentSwitcher): the program never updates itself - an update would install upstream over the fork.
+static constexpr bool kForkNoProgramUpdates = true;
+
 void WriteJournalLine(const std::string& utf8); // WorkerImplement.cpp: строка журнала автопереключения - в файл
 
 void StartGui() {
@@ -240,7 +243,7 @@ void StartGui() {
 			rules.nextLook = 0;
 		}
 		// Не проверять обновления - и правил не качать: программа к GitHub не обращается совсем.
-		if (!rules.downloaded || !conf_get_unsafe()->check_updates || RulesFile::Current() == RulesFile::Source::Local) return;
+		if (!rules.downloaded || RulesFile::Current() == RulesFile::Source::Local) return; // fork: rules without the program update check
 		const long long now = Update::NowMs();
 		if (now < rules.nextLook) return;
 		rules.nextLook = now + 60LL * 60 * 1000;
@@ -269,7 +272,7 @@ void StartGui() {
 			updates.now = true;
 		}
 		updates.beta = beta;
-		if (!conf_get_unsafe()->check_updates || updates.busy) return;
+		if (kForkNoProgramUpdates || !conf_get_unsafe()->check_updates || updates.busy) return;
 		const long long now = Update::NowMs();
 		if (!std::exchange(updates.now, false)) {
 			if (now < updates.nextLook) return;

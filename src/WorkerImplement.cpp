@@ -1061,7 +1061,7 @@ void WorkerImplement::Journal(const char* what, const std::wstring& from, const 
     if (!cfg->autoswitch || !cfg->autoswitch_journal) return;
     SYSTEMTIME st{};
     GetLocalTime(&st);
-    const std::wstring label = StrUtils::Convert(std::string(LOC(what)));
+    const std::wstring label = StrUtils::Convert(std::string(what)); // fork: not localized, parsed by tools/as_stats.py
     const std::wstring after = note.empty() ? L"" : L"  [" + StrUtils::Convert(note) + L"]";
     const std::wstring line = std::format(L"{:02}.{:02}.{:04} {:02}:{:02}:{:02}  {:<10} {} \u2192 {}  ({}){}\r\n", st.wDay,
                                           st.wMonth, st.wYear, st.wHour, st.wMinute, st.wSecond, label, from, to,
@@ -1078,8 +1078,12 @@ void WriteJournalLine(const std::string& utf8) {
     const fs::path dir = PathUtils::GetPath_folder_noLower2() / L"log";
     fs::create_directories(dir, ec);
     const fs::path file = dir / L"autoswitch.log";
-    if (fs::exists(file, ec) && fs::file_size(file, ec) > 1024 * 1024) // больше мегабайта - в старый, начать заново
-        fs::rename(file, dir / L"autoswitch.old.log", ec);
+    if (fs::exists(file, ec) && fs::file_size(file, ec) > 1024 * 1024) { // fork: keep the whole history for statistics
+        SYSTEMTIME st{};
+        GetLocalTime(&st);
+        fs::rename(file, dir / std::format(L"autoswitch.{:04}{:02}{:02}-{:02}{:02}{:02}.log", st.wYear, st.wMonth, st.wDay,
+                                           st.wHour, st.wMinute, st.wSecond), ec);
+    }
     std::ofstream out(file, std::ios::binary | std::ios::app);
     out.write(utf8.data(), (std::streamsize)utf8.size());
 }

@@ -208,13 +208,13 @@ public:
 	// ДВе ЗАглавные (TwoCaps.h): исправлять после пробела; свои исключения (UTF-8).
 	bool two_caps = false;
 	// Английское i отдельным словом - I (TwoCaps::LoneI; не в консоли и не в редакторах кода).
-	bool fix_lone_i = true;
+	bool fix_lone_i = false; // fork: off
 	std::vector<std::string> two_caps_exceptions;
 	// Сколько раз слово возвращали сразу после исправления; на третий - в исключения.
 	std::map<std::string, int> two_caps_undo;
 	// Автопереключение раскладки (AutoSwitch.h): слово не в той раскладке исправляется само в конце слова; свои
 	// исключения (UTF-8, в любой из двух форм) и счёт отмен (на третью - в исключения).
-	bool autoswitch = false;
+	bool autoswitch = true; // fork: on
 	// Не ждать конца слова: переключать с четвёртой буквы (AutoSwitch::DecideEarly), если так не начинается ни одно
 	// слово своего языка, а в другой раскладке - начинается.
 	bool autoswitch_early = true;
@@ -229,7 +229,7 @@ public:
 	// "autoswitch_exceptions", "autoswitch_force", "two_caps_exceptions". Окно настроек отмечает их "выучено".
 	std::map<std::string, std::vector<std::string>> learned;
 	// Журнал автопереключения (log\autoswitch.log): что переключилось само, что вернули, что исправили вручную.
-	bool autoswitch_journal = false;
+	bool autoswitch_journal = true; // fork: on
 	// Язык меню у флага (и окна настроек): "Russian", "English", "Ukrainian"; без настройки - как у Windows.
 	string gui_lang = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_RUSSIAN ? "Russian"
 		: PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_UKRAINIAN ? "Ukrainian" : "English";
@@ -264,7 +264,7 @@ public:
 	// Флажок раскладки у текстового курсора (CaretFlag.h): 0 - нет, 1 - всегда, 2 - ненадолго после смены
 	// раскладки или окна (caret_flag_brief_ms). Размер - в точках при 100 % (картинка набора флагов ближайшего
 	// размера). Место: 0 - под кареткой, 1 - над ней. Непрозрачность - в процентах.
-	int caret_flag = 1;
+	int caret_flag = 0; // fork: off
 	int caret_flag_size = 20;
 	int caret_flag_place = 0;
 	int caret_flag_opacity = 60;
