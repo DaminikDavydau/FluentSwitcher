@@ -57,7 +57,15 @@ def main():
     ignored = [e for e in hand if e["note"] and "not counted" in e["note"]]
     missed = [e for e in hand if e not in slips and e not in ignored]
 
-    wrong = max(len(back) - len(slips), 0)
+    # An undo that was a slip: the same word fixed again right after it (the slip's "typed" is the undo's result).
+    slipped = []
+    for sl in slips:
+        for b in reversed(back):
+            if b["ts"] <= sl["ts"] and b["dst"] == sl["src"] and b not in slipped:
+                slipped.append(b)
+                break
+    back = [b for b in back if b not in slipped]
+    wrong = len(back)
     right = len(switched) - wrong
     period = f"{events[0]['ts']:%d.%m.%Y %H:%M} - {events[-1]['ts']:%d.%m.%Y %H:%M}"
     print(f"Period: {period}")
