@@ -48,9 +48,9 @@ void StartGui() {
 	std::map<std::string, Learned> lastLearned; // по имени списка: слово, которое только что ушло туда (uncount)
 	auto countToList = [&](std::map<std::string, int>& counts, std::vector<std::string>& list, const char* name,
 	                       const std::wstring& word, const char* title, const char* text, const char* warnTitle = nullptr,
-	                       const char* warnText = nullptr) {
+	                       const char* warnText = nullptr, int need = 3) {
 		const std::string utf8 = StrUtils::Convert(word);
-		if (const int count = ++counts[utf8]; count < 3) {
+		if (const int count = ++counts[utf8]; count < need) {
 			if (count == 2 && warnTitle)
 				trayIcon.Notify(StrUtils::Convert(std::vformat(LOC(warnTitle), std::make_format_args(utf8))),
 				                StrUtils::Convert(std::string(LOC(warnText))), [] { show_main_wind(); });
@@ -484,7 +484,8 @@ void StartGui() {
 				LOG_ANY(L"autoswitch: {} fixed by hand", *word);
 				const bool learned = countToList(counts, conf_gui()->autoswitch_force, "autoswitch_force", *word,
 				                                 "\"{}\" will always be switched",
-				                                 "It is in \"Always switch\" of the layout auto switch: Settings, Auto switch");
+				                                 "It is in \"Always switch\" of the layout auto switch: Settings, Auto switch",
+				                                 nullptr, nullptr, 1); // fork: a word fixed by hand - to "Always switch" at once
 				if (learned)
 					saveWord("autoswitch_force", *word);
 				else
