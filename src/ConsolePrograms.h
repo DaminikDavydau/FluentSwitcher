@@ -118,13 +118,29 @@ inline bool Allowed(HWND w, const std::set<std::wstring>& programs) {
 			more = true;
 		}
 	}
+	// fork: a password-asking program started by a listed one (bash.exe run by claude.exe for its own commands, with no
+	// keyboard input) does not block: otherwise a background command in any tab blocks the whole terminal for hours.
+	std::map<DWORD, const PROCESSENTRY32W*> byPid;
+	for (const auto& p : all)
+		if (ours.contains(p.th32ProcessID)) byPid[p.th32ProcessID] = &p;
+	auto underListed = [&](const PROCESSENTRY32W& p) {
+		DWORD pid = p.th32ParentProcessID;
+		for (int depth = 0; depth < 32 && pid != root; ++depth) {
+			const auto it = byPid.find(pid);
+			if (it == byPid.end()) return false;
+			if (listed(pid, Lower(it->second->szExeFile))) return true;
+			if (it->second->th32ParentProcessID == pid) return false;
+			pid = it->second->th32ParentProcessID;
+		}
+		return false;
+	};
 	bool allowed = false, prompt = false;
 	for (const auto& p : all) {
 		if (!ours.contains(p.th32ProcessID)) continue;
 		const std::wstring name = Lower(p.szExeFile);
 		if (listed(p.th32ProcessID, name))
 			allowed = true;
-		else if (PasswordPrompt(name))
+		else if (PasswordPrompt(name) && !underListed(p))
 			prompt = true;
 	}
 	allowed = allowed && !prompt;
